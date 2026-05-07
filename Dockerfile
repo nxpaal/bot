@@ -11,10 +11,21 @@ RUN apt-get update && apt-get install -y \
     fonts-liberation libappindicator1 libnss3 lsb-release xdg-utils wget \
     libgbm-dev
 
-WORKDIR /app
-COPY package*.json ./
-RUN npm install
-COPY . .
+# Aturan khusus Hugging Face Spaces: Wajib menggunakan user non-root (ID 1000)
+RUN useradd -m -u 1000 user
+USER user
 
-EXPOSE 3000
+ENV HOME=/home/user \
+    PATH=/home/user/.local/bin:$PATH \
+    PORT=7860
+
+WORKDIR $HOME/app
+
+COPY --chown=user package*.json ./
+RUN npm install
+COPY --chown=user . .
+
+# Hugging Face menggunakan port 7860
+EXPOSE 7860
+
 CMD ["node", "index.js"]
