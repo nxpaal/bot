@@ -12,18 +12,18 @@ RUN apt-get update && apt-get install -y \
     libgbm-dev
 
 # Aturan khusus Hugging Face Spaces: Wajib menggunakan user non-root (ID 1000)
-RUN useradd -m -u 1000 user
-USER user
+# Image node:18-slim sudah punya user bernama 'node' dengan ID 1000, jadi kita pakai itu saja.
+USER node
 
-ENV HOME=/home/user \
-    PATH=/home/user/.local/bin:$PATH \
+ENV HOME=/home/node \
+    PATH=/home/node/.local/bin:$PATH \
     PORT=7860
 
 WORKDIR $HOME/app
 
-COPY --chown=user package*.json ./
+COPY --chown=node package*.json ./
 RUN npm install
-COPY --chown=user . .
+COPY --chown=node . .
 
 # Hugging Face menggunakan port 7860
 EXPOSE 7860
