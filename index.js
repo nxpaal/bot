@@ -9,8 +9,21 @@ const express = require('express');
 const app = express();
 const port = process.env.PORT || 3000;
 
+let latestQR = '';
+
 app.get('/', (req, res) => {
-    res.send('Bot WhatsApp sedang berjalan 24 jam!');
+    if (latestQR) {
+        res.send(`
+            <div style="text-align: center; font-family: sans-serif; margin-top: 50px;">
+                <h2>Scan QR Code ini dengan WhatsApp kamu:</h2>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(latestQR)}">
+                <p>Halaman ini akan refresh otomatis setiap 10 detik...</p>
+                <script>setTimeout(() => location.reload(), 10000);</script>
+            </div>
+        `);
+    } else {
+        res.send('<h2 style="text-align: center; margin-top: 50px; font-family: sans-serif;">✅ Bot WhatsApp sedang berjalan 24 jam!</h2>');
+    }
 });
 
 app.listen(port, () => {
@@ -35,16 +48,18 @@ const client = new Client({
     },
 });
 
-// Tampilkan QR Code di terminal untuk login
+// Tampilkan QR Code di terminal dan simpan untuk web
 client.on('qr', (qr) => {
+    latestQR = qr; // Simpan untuk ditampilkan di web
     console.log('\n========================================');
-    console.log('  Scan QR Code di bawah dengan WhatsApp');
+    console.log('  QR Code baru dibuat! Buka tab "App" di atas');
     console.log('========================================\n');
     qrcode.generate(qr, { small: true });
 });
 
 // Bot berhasil terhubung
 client.on('ready', () => {
+    latestQR = ''; // Hapus QR code dari web
     console.log('\n========================================');
     console.log('  ✅ Bot WhatsApp sudah ONLINE!');
     console.log('  Perintah: .s (kirim/reply gambar)');
